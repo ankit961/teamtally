@@ -1,0 +1,19 @@
+# Server settings and data: never commit (server/.env.example is the template)
+server/.env
+server/.env.*
+!server/.env.example
+server/data/
+
+# Node
+node_modules/
+dist/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Logs, editors and operating systems
+*.log
+.idea/
+.DS_Store
+Thumbs.db

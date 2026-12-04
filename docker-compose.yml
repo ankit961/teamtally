@@ -1,0 +1,20 @@
+# Start:  cp server/.env.example server/.env   (set DASHBOARD_PASSWORD, SESSION_SECRET and PUBLIC_URL)
+#         docker compose up -d
+# The database lives in the teamtally-data volume. Put an HTTPS proxy in front and set TRUST_PROXY=1.
+services:
+  teamtally:
+    build: .
+    image: teamtally
+    env_file: server/.env
+    environment:
+      HOST: 0.0.0.0
+      DB_PATH: /data/usage.db
+      PORT: "8787"
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - teamtally-data:/data
+    restart: unless-stopped
+
+volumes:
+  teamtally-data:

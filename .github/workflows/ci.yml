@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tracker:
+    name: Tracker (Python ${{ matrix.python }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ['3.13']
+        include:
+          - os: ubuntu-latest
+            python: '3.9'  # the oldest supported, and what macOS ships with its developer tools
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Tracker tests
+        working-directory: tracker
+        run: python -m unittest -v test_tracker
+
+  server:
+    name: Server (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22.13', '24']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Server tests
+        working-directory: server
+        run: npm test
+
+  backup:
+    name: Backup script
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Backup tests
+        working-directory: deploy
+        run: python -m unittest -v test_backup_db
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        run: docker build -t teamtally .
+      - name: Start and check
+        run: |
+          docker run -d --name teamtally -p 8787:8787 -e DASHBOARD_PASSWORD=ci-only -e SESSION_SECRET=ci-only teamtally
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8787/healthz && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8787/healthz | grep -q '"ok":true'
+          curl -fsS http://127.0.0.1:8787/tracker.py | head -n 1 | grep -q 'python3'
+          curl -fsS http://127.0.0.1:8787/ | grep -q '<title>Teamtally</title>'
+      - name: Server log
+        if: always()
+        run: docker logs teamtally

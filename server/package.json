@@ -1,0 +1,17 @@
+{
+  "name": "teamtally-server",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Teamtally server: team AI usage API and dashboard for Claude Code and Codex. No dependencies.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env src/server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env.local --watch src/server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/*.test.js\"",
+    "demo": "node --disable-warning=ExperimentalWarning scripts/demo.js"
+  }
+}
